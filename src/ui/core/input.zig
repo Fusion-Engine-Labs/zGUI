@@ -194,7 +194,7 @@ pub fn keyReleased(input_state: *const InputState, key: events.Key) bool {
 }
 
 fn keyIndex(key: events.Key) usize {
-    return @intFromEnum(key);
+    return @backingInt(key);
 }
 
 fn releasePrimary(tree: *tree_mod.UiTree, input: *InputState) ?types.NodeId {

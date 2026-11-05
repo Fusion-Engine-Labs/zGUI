@@ -130,7 +130,7 @@ pub const Key = enum {
     menu,
 };
 
-pub const key_count = @typeInfo(Key).@"enum".fields.len;
+pub const key_count = @typeInfo(Key).@"enum".field_names.len;
 
 /// Platform-neutral clipboard access. Returned text is borrowed and widgets
 /// copy it before the next platform call or frame.

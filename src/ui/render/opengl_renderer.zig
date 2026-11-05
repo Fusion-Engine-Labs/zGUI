@@ -3,9 +3,7 @@ const types = @import("../core/types.zig");
 const draw_data = @import("draw_data.zig");
 const font_atlas_mod = @import("font_atlas.zig");
 
-const c = @cImport({
-    @cInclude("glad/glad.h");
-});
+const c = @import("glad");
 
 pub const ProcAddressFn = *const fn (name: [*:0]const u8) ?*const anyopaque;
 

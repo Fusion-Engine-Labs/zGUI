@@ -351,7 +351,7 @@ pub const DockSpace = struct {
             if (zone == .center_tab) {
                 self.dock.moveWindowToLeaf(drag.window, target_leaf) catch return false;
             } else {
-                self.dock.dockWindow(drag.window, target_leaf, @enumFromInt(@intFromEnum(zone))) catch return false;
+                self.dock.dockWindow(drag.window, target_leaf, @fromBackingInt(@intCast(@backingInt(zone)))) catch return false;
             }
             return true;
         }

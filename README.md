@@ -16,7 +16,7 @@ A retained-mode GUI library written in Zig, featuring OpenGL rendering, TrueType
 
 ## Requirements
 
-- Zig 0.16.0 or later
+- Zig 0.17.0 or later
 - OpenGL 3.3 compatible graphics hardware
 
 ## Usage
@@ -60,6 +60,7 @@ that was not in the prewarmed set.
 ## Modules
 
 - `zGUI` is the supported UI, docking, and OpenGL renderer API.
+- `zGUI_gl` exposes the renderer's loaded OpenGL bindings to applications.
 - `zGUI_core` is the headless retained-tree/widget API for tools and tests.
 - `zGUI_glfw` is the optional GLFW event/window adapter used by the demo.
 

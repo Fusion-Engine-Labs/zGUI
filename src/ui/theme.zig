@@ -89,10 +89,10 @@ pub const Font = struct {
 
     /// Every size the theme can ask for, so a glyph prewarm covers the real
     /// working set instead of a hand-copied list that drifts when a token moves.
-    pub fn sizes(self: Font) [@typeInfo(Font).@"struct".fields.len]f32 {
-        var out: [@typeInfo(Font).@"struct".fields.len]f32 = undefined;
-        inline for (@typeInfo(Font).@"struct".fields, 0..) |field, i| {
-            out[i] = @field(self, field.name);
+    pub fn sizes(self: Font) [@typeInfo(Font).@"struct".field_names.len]f32 {
+        var out: [@typeInfo(Font).@"struct".field_names.len]f32 = undefined;
+        inline for (@typeInfo(Font).@"struct".field_names, 0..) |name, i| {
+            out[i] = @field(self, name);
         }
         return out;
     }

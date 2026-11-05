@@ -1,4 +1,5 @@
 const std = @import("std");
+const Translator = @import("translate_c").Translator;
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -14,6 +15,33 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
+    const translate_c = b.dependency("translate_c", .{});
+    const headers = b.addWriteFiles();
+    const stb_c: Translator = .init(translate_c, .{
+        .name = "stb",
+        .c_source_file = headers.add("stb.h", "#include <stb_truetype.h>\n"),
+        .target = target,
+        .optimize = optimize,
+    });
+    stb_c.addIncludePath(b.path("third_party/stb"));
+
+    const glad_c: Translator = .init(translate_c, .{
+        .name = "glad",
+        .c_source_file = headers.add("glad.h", "#include <glad/glad.h>\n"),
+        .target = target,
+        .optimize = optimize,
+    });
+    glad_c.addIncludePath(glad_dep.path("glad/include"));
+
+    const glfw_c: Translator = .init(translate_c, .{
+        .name = "glfw",
+        .c_source_file = headers.add("glfw.h", "#include <GLFW/glfw3.h>\n"),
+        .target = target,
+        .optimize = optimize,
+    });
+    glfw_c.addIncludePath(glfw_dep.path("glfw/include"));
+    glfw_c.defineCMacro("GLFW_INCLUDE_NONE", null);
+
     const mod = b.addModule("zGUI", .{
         .root_source_file = b.path("src/ui/ui.zig"),
         .target = target,
@@ -23,6 +51,16 @@ pub fn build(b: *std.Build) void {
     mod.addCSourceFile(.{ .file = b.path("src/ui/render/stb_truetype_impl.c") });
     mod.linkSystemLibrary("c", .{});
     mod.linkLibrary(glad_dep.artifact("glad"));
+    mod.addImport("stb", stb_c.mod);
+    mod.addImport("glad", glad_c.mod);
+
+    const gl_mod = b.addModule("zGUI_gl", .{
+        .root_source_file = b.path("src/gl.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    gl_mod.linkLibrary(glad_dep.artifact("glad"));
+    gl_mod.addImport("glad", glad_c.mod);
 
     const glfw_mod = b.addModule("zGUI_glfw", .{
         .root_source_file = b.path("src/glfw.zig"),
@@ -31,6 +69,7 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "zGUI", .module = mod }},
     });
     glfw_mod.linkLibrary(glfw_dep.artifact("glfw"));
+    glfw_mod.addImport("glfw", glfw_c.mod);
 
     const native_menu_mod = b.addModule("zGUI_native", .{
         .root_source_file = b.path("src/native_menu.zig"),
@@ -58,6 +97,7 @@ pub fn build(b: *std.Build) void {
     core_mod.addIncludePath(b.path("third_party/stb"));
     core_mod.addCSourceFile(.{ .file = b.path("src/ui/render/stb_truetype_impl.c") });
     core_mod.linkSystemLibrary("c", .{});
+    core_mod.addImport("stb", stb_c.mod);
 
     const demo = b.addExecutable(.{
         .name = "editor_demo",

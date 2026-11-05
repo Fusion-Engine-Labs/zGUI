@@ -118,17 +118,17 @@ pub const TextureHandle = enum(u32) {
 
     pub fn fromParts(index_value: u32, generation_value: u8) TextureHandle {
         std.debug.assert(index_value < index_mask);
-        return @enumFromInt((@as(u32, generation_value) << index_bits) | (index_value + 1));
+        return @fromBackingInt(@intCast((@as(u32, generation_value) << index_bits) | (index_value + 1)));
     }
 
     pub fn index(self: TextureHandle) ?u32 {
-        const encoded_index = @intFromEnum(self) & index_mask;
+        const encoded_index = @backingInt(self) & index_mask;
         if (encoded_index == 0) return null;
         return encoded_index - 1;
     }
 
     pub fn generation(self: TextureHandle) u8 {
-        return @intCast(@intFromEnum(self) >> index_bits);
+        return @intCast(@backingInt(self) >> index_bits);
     }
 
     pub fn isValid(self: TextureHandle) bool {

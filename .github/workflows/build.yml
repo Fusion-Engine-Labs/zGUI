@@ -1,22 +1,65 @@
-name: Build
+name: Zig
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  fmt:
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    container: jackpar/x11-zig:0.16.0
-
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+          cache-key: fmt
+      - name: Check formatting
+        run: zig fmt --check build.zig build.zig.zon src examples benchmarks
 
-    - name: Build project
-      run: zig build
+  test:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    strategy:
+      fail-fast: false
+      matrix:
+        optimize: [Debug, ReleaseSafe, ReleaseFast, ReleaseSmall]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+          cache-key: test-${{ matrix.optimize }}
+      - name: Compile library, demo, and tests (${{ matrix.optimize }})
+        run: zig build check -Doptimize=${{ matrix.optimize }} --summary all
+      - name: Run tests (${{ matrix.optimize }})
+        run: zig build test -Doptimize=${{ matrix.optimize }} --summary all
 
-    - name: Run tests
-      run: zig build test
+  cross-compile:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-windows, aarch64-linux]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+          cache-key: cross-${{ matrix.target }}
+      - name: Compile for ${{ matrix.target }}
+        run: zig build check -Dtarget=${{ matrix.target }} --summary all

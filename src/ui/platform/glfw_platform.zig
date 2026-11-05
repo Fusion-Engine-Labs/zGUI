@@ -10,9 +10,7 @@ const events = struct {
     const Key = ui.Key;
 };
 
-const c = @cImport({
-    @cInclude("GLFW/glfw3.h");
-});
+const c = @import("glfw");
 
 pub const GlfwPlatform = struct {
     allocator: std.mem.Allocator,
@@ -27,19 +25,42 @@ pub const GlfwPlatform = struct {
     resize_y_cursor: ?*c.GLFWcursor = null,
     callbacks_installed: bool = false,
 
+    /// Context settings for the window. The defaults are what zGUI's own
+    /// renderer needs; ask for more only when the app itself issues GL calls
+    /// that require it, since a higher request can fail on older drivers.
+    pub const Options = struct {
+        gl_major: u32 = 3,
+        gl_minor: u32 = 3,
+        samples: u32 = 4,
+        /// Hidden windows still get a real context, which is what an offscreen
+        /// or headless tool wants.
+        visible: bool = true,
+    };
+
     pub fn init(
         allocator: std.mem.Allocator,
         width: u32,
         height: u32,
         title: [:0]const u8,
     ) !GlfwPlatform {
+        return initWithOptions(allocator, width, height, title, .{});
+    }
+
+    pub fn initWithOptions(
+        allocator: std.mem.Allocator,
+        width: u32,
+        height: u32,
+        title: [:0]const u8,
+        options: Options,
+    ) !GlfwPlatform {
         if (c.glfwInit() == 0) return error.GlfwInitFailed;
         errdefer c.glfwTerminate();
 
-        c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MAJOR, 3);
-        c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MINOR, 3);
+        c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MAJOR, @intCast(options.gl_major));
+        c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MINOR, @intCast(options.gl_minor));
         c.glfwWindowHint(c.GLFW_OPENGL_PROFILE, c.GLFW_OPENGL_CORE_PROFILE);
-        c.glfwWindowHint(c.GLFW_SAMPLES, 4);
+        c.glfwWindowHint(c.GLFW_SAMPLES, @intCast(options.samples));
+        c.glfwWindowHint(c.GLFW_VISIBLE, if (options.visible) c.GLFW_TRUE else c.GLFW_FALSE);
 
         const window = c.glfwCreateWindow(@intCast(width), @intCast(height), title.ptr, null, null) orelse return error.GlfwCreateWindowFailed;
         errdefer c.glfwDestroyWindow(window);

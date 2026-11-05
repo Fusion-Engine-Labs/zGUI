@@ -2,15 +2,19 @@
     .name = .zGUI,
     .version = "0.0.0",
     .fingerprint = 0x98df5484918a3b2c, // Changing this has security and trust implications.
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .zig_glad = .{
-            .url = "git+https://github.com/jackparsonss/zig.glad.git#e973c2a302d8217f6f1a65f46f5222892fe26429",
-            .hash = "zig_glad-0.0.4-6OirnjjXBgDv6gERB59NTaXKyaHC9xidaDsn-qSgOZy3",
+            .url = "git+https://github.com/jackparsonss/zig.glad.git#0fbb12e2f5b9d54f4746c61a18e09b0684a4d6a9",
+            .hash = "zig_glad-0.0.4-6OirnlHXBgAnuMR-izdxXDhV3dvnWw0V90kslFx8_zzB",
         },
         .glfw_zig = .{
-            .url = "git+https://github.com/tiawl/glfw.zig#9e63bbbacea5a1bcd1d21d358b135c28f1140c67",
-            .hash = "glfw_zig-1.0.0-NrvYo4bRGQDLrt8N84VBN2W9Y34vag3UQE84CoQtE0Lo",
+            .url = "git+https://github.com/tiawl/glfw.zig#cc8704503a4375d3f6481aef4d63c827d9e27702",
+            .hash = "glfw_zig-1.0.0-NrvYo0o9GgCstvf_PtUHNmzTGsOXqhMhLzE82VPK05NW",
+        },
+        .translate_c = .{
+            .url = "git+https://codeberg.org/ziglang/translate-c?ref=2.0.1#4f5ad374e50d1a98d3da79fa5d3bda9949103bf7",
+            .hash = "translate_c-2.0.1-Q_BUWmpOBwCIhy--up1q6cl3OlIQE86iJU8R-bZ01aPj",
         },
     },
     .paths = .{

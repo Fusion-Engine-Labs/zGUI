@@ -2,9 +2,7 @@ const std = @import("std");
 const types = @import("../core/types.zig");
 const text_mod = @import("../core/text.zig");
 
-const c = @cImport({
-    @cInclude("stb_truetype.h");
-});
+const c = @import("stb");
 
 pub const GlyphKey = struct {
     codepoint: u21,

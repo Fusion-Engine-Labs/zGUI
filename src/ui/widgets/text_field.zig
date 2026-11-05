@@ -589,7 +589,7 @@ fn measure(ui: *app.Ui, bytes: []const u8, size: f32) f32 {
 }
 
 fn keyAtStart(ui: *const app.Ui, key: @import("../platform/events.zig").Key) bool {
-    return ui.input.key_down_at_frame_start[@intFromEnum(key)];
+    return ui.input.key_down_at_frame_start[@backingInt(key)];
 }
 
 fn updateModifier(key: @import("../platform/events.zig").Key, down: bool, shift: *bool, command: *bool) void {
