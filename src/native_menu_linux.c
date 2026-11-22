@@ -40,6 +40,7 @@ static void (*gtk_container_add_fn)(void *, void *);
 static void (*gtk_widget_show_all_fn)(void *);
 static void (*gtk_widget_destroy_fn)(void *);
 static int (*gtk_widget_get_allocated_width_fn)(void *);
+static int (*gtk_window_is_active_fn)(void *);
 static int (*gtk_events_pending_fn)(void);
 static int (*gtk_main_iteration_do_fn)(int);
 static unsigned long (*g_signal_connect_data_fn)(void *, const char *, void *, void *, void *, int);
@@ -58,7 +59,7 @@ static int load_gtk(void) {
     LOAD(gtk_lib, gtk_header_bar_new); LOAD(gtk_lib, gtk_header_bar_set_show_close_button); LOAD(gtk_lib, gtk_header_bar_pack_start);
     LOAD(gtk_lib, gtk_box_new); LOAD(gtk_lib, gtk_box_pack_start); LOAD(gtk_lib, gtk_menu_bar_new); LOAD(gtk_lib, gtk_menu_item_new_with_label);
     LOAD(gtk_lib, gtk_menu_new); LOAD(gtk_lib, gtk_menu_item_set_submenu); LOAD(gtk_lib, gtk_menu_shell_append); LOAD(gtk_lib, gtk_socket_new);
-    LOAD(gtk_lib, gtk_socket_add_id); LOAD(gtk_lib, gtk_container_add); LOAD(gtk_lib, gtk_widget_show_all); LOAD(gtk_lib, gtk_widget_destroy); LOAD(gtk_lib, gtk_widget_get_allocated_width);
+    LOAD(gtk_lib, gtk_socket_add_id); LOAD(gtk_lib, gtk_container_add); LOAD(gtk_lib, gtk_widget_show_all); LOAD(gtk_lib, gtk_widget_destroy); LOAD(gtk_lib, gtk_widget_get_allocated_width); LOAD(gtk_lib, gtk_window_is_active);
     LOAD(gtk_lib, gtk_events_pending); LOAD(gtk_lib, gtk_main_iteration_do); LOAD(gobject_lib, g_signal_connect_data);
 #undef LOAD
     return 1;
@@ -102,4 +103,7 @@ int zgui_native_menu_add_item(void *handle, void *menu, const char *label, size_
 }
 void zgui_native_menu_poll(void *handle) { (void)handle; if (!loaded || !gtk_events_pending_fn) return; while (gtk_events_pending_fn()) gtk_main_iteration_do_fn(0); }
 int zgui_native_menu_content_width(void *handle) { NativeMenu *native = handle; return native && native->socket ? gtk_widget_get_allocated_width_fn(native->socket) : 0; }
+/* The embedded X11 child never holds input focus itself (XEmbed keeps it on
+   the GTK toplevel), so only GTK can say whether the app window is active. */
+int zgui_native_menu_is_active(void *handle) { NativeMenu *native = handle; return native && native->window ? gtk_window_is_active_fn(native->window) != 0 : 0; }
 void zgui_native_menu_destroy(void *handle) { NativeMenu *native = handle; if (!native) return; if (native->window) gtk_widget_destroy_fn(native->window); free(native); }

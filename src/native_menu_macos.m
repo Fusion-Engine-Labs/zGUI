@@ -131,6 +131,9 @@ int zgui_native_menu_add_item(void *handle, void *menu_handle, const char *label
 
 void zgui_native_menu_poll(void *handle) { (void)handle; }
 int zgui_native_menu_content_width(void *handle) { (void)handle; return 0; }
+/* The menu is application-wide and the app window stays a normal window,
+   which reports its own focus. */
+int zgui_native_menu_is_active(void *handle) { (void)handle; return -1; }
 void zgui_native_menu_destroy(void *handle) {
     NativeMenu *native = handle;
     if (!native) return;
