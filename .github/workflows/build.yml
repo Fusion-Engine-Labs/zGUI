@@ -23,7 +23,7 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.0
+          version: 0.17.1
           cache-key: fmt
       - name: Check formatting
         run: zig fmt --check build.zig build.zig.zon src examples benchmarks
@@ -40,7 +40,7 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.0
+          version: 0.17.1
           cache-key: test-${{ matrix.optimize }}
       - name: Compile library, demo, and tests (${{ matrix.optimize }})
         run: zig build check -Doptimize=${{ matrix.optimize }} --summary all
@@ -59,7 +59,7 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.0
+          version: 0.17.1
           cache-key: cross-${{ matrix.target }}
       - name: Compile for ${{ matrix.target }}
         run: zig build check -Dtarget=${{ matrix.target }} --summary all
